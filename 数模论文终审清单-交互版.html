@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数模论文终审清单 · 交互版</title>
+<style>
+  :root {
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --line: #e3e7ef;
+    --ink: #1f2937;
+    --ink-soft: #6b7280;
+    --accent: #2c5282;
+    --pass: #16a34a;
+    --pass-bg: #ecfdf3;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --fail: #dc2626;
+    --fail-bg: #fef2f2;
+    --none: #9ca3af;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    padding: 24px 16px 80px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  /* ── Hero ─────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, #f8fbff 0%, #eef3fb 100%);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 26px 28px 22px;
+    box-shadow: var(--shadow);
+  }
+  .hero h1 {
+    font-size: 26px;
+    letter-spacing: .5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent);
+  }
+  .hero h1 .sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .hero .meta { margin-top: 12px; font-size: 13.5px; color: var(--ink-soft); display: grid; gap: 6px; }
+  .hero .meta b { color: var(--ink); font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .legend .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; padding: 4px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot.pass { background: var(--pass); }
+  .dot.warn { background: var(--warn); }
+  .dot.fail { background: var(--fail); }
+  .dot.none { background: var(--none); }
+
+  /* ── Stats ────────────────────────── */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin-top: 18px;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .stat .num { font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .stat .lbl { font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; }
+  .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+  .stat.s-pass::before { background: var(--pass); } .stat.s-pass .num { color: var(--pass); }
+  .stat.s-warn::before { background: var(--warn); } .stat.s-warn .num { color: var(--warn); }
+  .stat.s-fail::before { background: var(--fail); } .stat.s-fail .num { color: var(--fail); }
+  .stat.s-none::before { background: var(--none); } .stat.s-none .num { color: var(--ink-soft); }
+
+  .verdict {
+    margin-top: 14px; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .verdict .bar { flex: 1; min-width: 200px; }
+  .verdict .bar .bt { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 6px; }
+  .track { height: 8px; background: #e8ecf3; border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #4ade80, #16a34a); transition: width .35s ease; }
+  .verdict .badge {
+    font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 10px;
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .badge.b-ok { background: var(--pass-bg); color: var(--pass); border: 1px solid #bbe7cd; }
+  .badge.b-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #f2dfae; }
+  .badge.b-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid #f3c2c2; }
+  .badge.b-pending { background: #f4f6f8; color: var(--ink-soft); border: 1px solid var(--line); }
+
+  /* ── Toolbar ──────────────────────── */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    margin: 18px 0 6px;
+  }
+  .search {
+    flex: 1; min-width: 200px; position: relative;
+  }
+  .search input {
+    width: 100%; padding: 9px 14px 9px 36px; border: 1px solid var(--line);
+    border-radius: 10px; font-size: 13.5px; background: var(--card);
+    outline: none; transition: border .15s, box-shadow .15s;
+  }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(44,82,130,.12); }
+  .search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--none); font-size: 14px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fbtn {
+    font-size: 12.5px; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink-soft);
+    transition: all .15s; user-select: none;
+  }
+  .fbtn:hover { border-color: #c9d2e0; }
+  .fbtn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .fbtn .cnt { opacity: .75; font-size: 11.5px; margin-left: 3px; }
+  .actions { display: flex; gap: 8px; margin-left: auto; }
+  .btn {
+    font-size: 12.5px; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    transition: all .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: #c9d2e0; background: #fafbfd; }
+  .btn.danger:hover { border-color: #f3c2c2; color: var(--fail); background: var(--fail-bg); }
+
+  /* ── Sections ─────────────────────── */
+  .section {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    margin-top: 14px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .section.veto { border-color: #f3c2c2; border-width: 1.5px; }
+  .section.veto .sec-head { background: linear-gradient(135deg, #fff7f7, #fef2f2); }
+  .sec-head {
+    display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+    cursor: pointer; user-select: none; transition: background .15s;
+  }
+  .sec-head:hover { background: #fafbfd; }
+  .section.veto .sec-head:hover { background: #fff4f4; }
+  .sec-head h2 { font-size: 15.5px; font-weight: 700; color: var(--ink); flex: 1; }
+  .sec-head .chev { color: var(--none); font-size: 11px; transition: transform .2s; }
+  .section.collapsed .chev { transform: rotate(-90deg); }
+  .sec-tag {
+    font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    background: var(--fail-bg); color: var(--fail); border: 1px solid #f3c2c2;
+    white-space: nowrap;
+  }
+  .sec-tag.soft { background: #eef2f7; color: var(--ink-soft); border-color: var(--line); }
+  .sec-count { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sec-pass-all {
+    font-size: 11.5px; padding: 5px 11px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--pass);
+    transition: all .15s; white-space: nowrap;
+  }
+  .sec-pass-all:hover { background: var(--pass-bg); border-color: #bbe7cd; }
+  .sec-body { border-top: 1px dashed var(--line); }
+  .section.collapsed .sec-body { display: none; }
+
+  /* ── 条目：文本 + 三选一 + 理由 ────── */
+  .item {
+    padding: 14px 18px; position: relative;
+    border-bottom: 1px solid #f1f3f8; transition: background .12s;
+  }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: #f8fafc; }
+  .item-main { display: flex; align-items: flex-start; gap: 14px; }
+  .item .num {
+    font-size: 12px; font-weight: 700; color: var(--none);
+    min-width: 22px; text-align: right; padding-top: 3px; font-variant-numeric: tabular-nums;
+  }
+  .item .text { flex: 1; font-size: 14px; }
+  .item .text code {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px;
+    background: #f1f4f9; border: 1px solid #e5e9f2; padding: 0 5px; border-radius: 5px;
+    color: #475569;
+  }
+  /* 状态底色 + 色条 */
+  .item.st-pass { background: var(--pass-bg); }
+  .item.st-warn { background: var(--warn-bg); }
+  .item.st-fail { background: var(--fail-bg); }
+  .item.st-pass .num { color: var(--pass); }
+  .item.st-warn .num { color: var(--warn); }
+  .item.st-fail .num { color: var(--fail); }
+  .item::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: transparent; transition: background .12s;
+  }
+  .item.st-pass::before { background: var(--pass); }
+  .item.st-warn::before { background: var(--warn); }
+  .item.st-fail::before { background: var(--fail); }
+  /* 控制区：三个选项 + 理由输入 */
+  .item-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 2px 36px; }
+  .opts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .opt {
+    font-size: 12.5px; padding: 5px 13px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+    transition: all .15s; user-select: none; font-family: inherit;
+  }
+  .opt:hover { border-color: #c9d2e0; background: #fafbfd; }
+  .opt-pass.selected { background: var(--pass-bg); border-color: var(--pass); color: var(--pass); font-weight: 700; box-shadow: 0 0 0 3px rgba(22,163,74,.1); }
+  .opt-warn.selected { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); font-weight: 700; box-shadow: 0 0 0 3px rgba(217,119,6,.1); }
+  .opt-fail.selected { background: var(--fail-bg); border-color: var(--fail); color: var(--fail); font-weight: 700; box-shadow: 0 0 0 3px rgba(220,38,38,.1); }
+  .note {
+    flex: 1; min-width: 160px; padding: 7px 12px;
+    border: 1px solid var(--line); border-radius: 8px;
+    font-size: 12.5px; font-family: inherit; color: var(--ink);
+    background: #fff; outline: none;
+    transition: border .15s, box-shadow .15s;
+  }
+  .note:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(44,82,130,.12); }
+  .note::placeholder { color: var(--none); }
+
+  .item.hidden { display: none; }
+
+  .hint { text-align: center; font-size: 12px; color: var(--none); margin-top: 18px; }
+
+  .empty { display: none; text-align: center; padding: 40px 0; color: var(--none); font-size: 14px; }
+  .empty.show { display: block; }
+
+  /* ── Toast ────────────────────────── */
+  #toast {
+    position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px);
+    background: #1f2937; color: #fff; font-size: 13px; padding: 10px 20px;
+    border-radius: 999px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 99;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── 打印 ─────────────────────────── */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .hero, .stats, .toolbar, .hint, .sec-pass-all, .verdict .badge { display: none !important; }
+    .wrap { max-width: 100%; }
+    .section, .stat { box-shadow: none; break-inside: avoid; }
+    .sec-body { display: block !important; }
+    .section.collapsed .sec-body { display: block !important; }
+    .item { break-inside: avoid; }
+    .opts { display: none !important; }
+    .item-controls { margin-left: 0; }
+    .note { border: none; background: transparent; padding: 2px 0; font-size: 12.5px; color: #374151; }
+    .item.st-pass::after, .item.st-warn::after, .item.st-fail::after {
+      position: absolute; top: 12px; right: 16px; font-size: 12px; font-weight: 700;
+    }
+    .item.st-pass::after { content: "✅ 通过"; color: #15803d; }
+    .item.st-warn::after { content: "⚠️ 警告"; color: #b45309; }
+    .item.st-fail::after { content: "❌ 致命"; color: #b91c1c; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Hero -->
+  <header class="hero">
+    <h1>数模论文终审清单 <span class="sub">人工版 · 交互打钩</span></h1>
+    <div class="meta">
+      <div><b>职责范围</b>：语义质量、审美判断、团队协作、打印打钩类条目——需要人眼、人手、人脑的项。</div>
+      <div><b>规则</b>：⚠️ 警告累计 ≤2 可接受；❌ 致命即不可提交；<b style="color:var(--fail)">终审前置必杀为 ❌ 一票否决，不参与 ⚠️ 计数</b>。打印逐项打钩，不存侥幸。</div>
+    </div>
+    <div class="legend">
+      <span class="chip"><span class="dot pass"></span>✅ 通过</span>
+      <span class="chip"><span class="dot warn"></span>⚠️ 警告（累计 ≤2 可接受）</span>
+      <span class="chip"><span class="dot fail"></span>❌ 致命 / 一票否决</span>
+      <span class="chip">💡 逐条点选状态（再点一次可取消），可填写理由备注，自动保存</span>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stat s-pass"><div class="num" id="c-pass">0</div><div class="lbl">✅ 通过</div></div>
+    <div class="stat s-warn"><div class="num" id="c-warn">0</div><div class="lbl">⚠️ 警告（含前置）</div></div>
+    <div class="stat s-fail"><div class="num" id="c-fail">0</div><div class="lbl">❌ 致命 / 一票否决</div></div>
+    <div class="stat s-none"><div class="num" id="c-none">0</div><div class="lbl">⏳ 未检查</div></div>
+  </section>
+
+  <!-- Verdict -->
+  <section class="verdict">
+    <div class="bar">
+      <div class="bt"><span>检查进度</span><span id="pct">0 / 71（0%）</span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+    <div class="badge b-pending" id="badge">⏳ 尚未开始</div>
+  </section>
+
+  <!-- Toolbar -->
+  <section class="toolbar">
+    <div class="search">
+      <span class="icon">🔍</span>
+      <input type="text" id="q" placeholder="搜索条目 / 理由关键词…（如：量纲 / 查重 / 色盲）" autocomplete="off">
+    </div>
+    <div class="filters" id="filters">
+      <button class="fbtn active" data-f="all">全部 <span class="cnt" id="c-all">71</span></button>
+      <button class="fbtn" data-f="none">未检查 <span class="cnt" id="c-nonef">0</span></button>
+      <button class="fbtn" data-f="pass">✅ <span class="cnt" id="c-passf">0</span></button>
+      <button class="fbtn" data-f="warn">⚠️ <span class="cnt" id="c-warnf">0</span></button>
+      <button class="fbtn" data-f="fail">❌ <span class="cnt" id="c-failf">0</span></button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btn-expand">展开全部</button>
+      <button class="btn" id="btn-copy">📋 复制总结</button>
+      <button class="btn" id="btn-print">🖨️ 打印</button>
+      <button class="btn danger" id="btn-reset">重置</button>
+    </div>
+  </section>
+
+  <!-- Checklist -->
+  <div class="checklist" id="checklist">
+
+    <section class="section veto" id="sec-0">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>⚡ 终审前置必杀 <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px">（先于清单，黄金 5 分钟 · 一票否决）</span></h2>
+        <span class="sec-tag">❌ 一票否决</span>
+        <span class="sec-count" data-count="0/1">0/1</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="0">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">费曼测试（赛前已完成，替代外行盲审）：不用论文原句，口述"我们解决了____问题，用了类似____的算法，误差从__降到__"，队友能复述即通过；未通过已改摘要并重测。</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="sec-1">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>一、审题与身份红线</h2>
+        <span class="sec-tag soft">方向错了全白干，匿名一票否决</span>
+        <span class="sec-count" data-count="0/6">0/6</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="1">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">每个子问题（含"给建议"类隐含要求）逐句核对有结果？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="2">
+          <div class="item-main">
+            <span class="num">2</span>
+            <span class="text">隐性输出已落地：题目要求的报告/建议/公开信单独成段，含具体动作+责任人+时间窗口，非"加大投入"式空话？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="3">
+          <div class="item-main">
+            <span class="num">3</span>
+            <span class="text">无答非所问，结果实际回应了小问？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="4">
+          <div class="item-main">
+            <span class="num">4</span>
+            <span class="text">隐含条件已落地（设备检修、采样不均等）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="5">
+          <div class="item-main">
+            <span class="num">5</span>
+            <span class="text">模型选择依据已写明（为何用此法）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="6">
+          <div class="item-main">
+            <span class="num">6</span>
+            <span class="text">已对照本赛区《论文格式规范》官方文件逐项核对封面位置、摘要页排版、页眉内容、页码起始页、正文字号行距，无偏离（三人同时打开官方 PDF 高亮所有要求、截图拼图对比、不一致处以队长裁决为准）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="sec-2">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>二、摘要与表达</h2>
+        <span class="sec-tag soft">初筛生死线，评委第一眼</span>
+        <span class="sec-count" data-count="0/7">0/7</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="7">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">摘要四要素：问题→方法→数值结果→结论；强制区分——数值结果落"是多少"（RMSE=3.2），结论落"决策者该怎么做"（因此建议阈值 3.5），即使同段也需分离（用"据此/这意味着"连接）；连接词前后必须构成完整因果链：数值→为何能推出该结论→结论，三步齐全不跨步；方法部分需含一句选择依据（如"因数据非线性强，选用 XGBoost 替代线性回归"）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="8">
+          <div class="item-main">
+            <span class="num">2</span>
+            <span class="text">摘要含具体数值（"RMSE 降 12%"）无空话？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="9">
+          <div class="item-main">
+            <span class="num">3</span>
+            <span class="text">摘要与正文结论一致不夸大？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="10">
+          <div class="item-main">
+            <span class="num">4</span>
+            <span class="text">亮点强调：摘要和结论必须各有一句独立的创新点表述；引言/建模处不强求重复，但应说明与传统方法的差异（不设"是否全新/是否集成"前置判断，一律按此执行）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="11">
+          <div class="item-main">
+            <span class="num">5</span>
+            <span class="text">模型局限在结论前；核心局限（影响主要结论可信度的）必须独立成段放结论前，结论中仅允许"不影响主干结论的次要意外发现"且首句声明其与主干结论的关系；若某发现同时是局限又是衍生发现，只放局限段，结论中不重复？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="12">
+          <div class="item-main">
+            <span class="num">6</span>
+            <span class="text">时态规范：结论区分已验证/未验证？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="13">
+          <div class="item-main">
+            <span class="num">7</span>
+            <span class="text">全文错别字/语病/标点已通读修正？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="sec-3">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>三、数据与防泄露</h2>
+        <span class="sec-tag">一票否决，模型的地基</span>
+        <span class="sec-count" data-count="0/2">0/2</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="14">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">异常值未误删真实极端事件？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="15">
+          <div class="item-main">
+            <span class="num">2</span>
+            <span class="text">极端值检验（价格=0 / 人数→∞）输出符合常识？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="sec-4">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>四、模型与逻辑链</h2>
+        <span class="sec-tag soft">核心灵魂</span>
+        <span class="sec-count" data-count="0/13">0/13</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="16">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">公式左右量纲一致，常数带单位，坐标轴/表头标注单位或"（无量纲）"（R²、百分比不裸奔）；公式标点规范——多行公式中逗号/句号放行末（,\quad/.\quad）不放下一行开头，抽 3 处多行公式确认一致？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="17">
+          <div class="item-main">
+            <span class="num">2</span>
+            <span class="text">决策变量与固定参数严格区分（无循环逻辑）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="18">
+          <div class="item-main">
+            <span class="num">3</span>
+            <span class="text">假设写明适用范围，无废假设（删掉照跑=废）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="19">
+          <div class="item-main">
+            <span class="num">4</span>
+            <span class="text">假设旁标注来源（统计/文献/经验）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="20">
+          <div class="item-main">
+            <span class="num">5</span>
+            <span class="text">超出边界会怎样已写进模型评价？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="21">
+          <div class="item-main">
+            <span class="num">6</span>
+            <span class="text">模型参数层面：系数定标有文献/经验公式支撑；无文献时已做参数扫描取拐点（肘部法则）并解释参数现实含义？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="22">
+          <div class="item-main">
+            <span class="num">7</span>
+            <span class="text">小样本/非线性拟合给出置信区间或误差带？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="23">
+          <div class="item-main">
+            <span class="num">8</span>
+            <span class="text">给不了误差已如实声明，不假装精确？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="24">
+          <div class="item-main">
+            <span class="num">9</span>
+            <span class="text">已证凸性，或声明"可行解/启发式近似最优"？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="25">
+          <div class="item-main">
+            <span class="num">10</span>
+            <span class="text">约束优化列出拉格朗日+KKT（非凸仅作佐证）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="26">
+          <div class="item-main">
+            <span class="num">11</span>
+            <span class="text">"显然/易得/由此可知"跳步 ≤2 步？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="27">
+          <div class="item-main">
+            <span class="num">12</span>
+            <span class="text">"同理可得"未掩盖不同推导分支？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="28">
+          <div class="item-main">
+            <span class="num">13</span>
+            <span class="text">多子模型衔接逻辑已说明（串行/并行/加权集成），含数据流向图或文字，明确各子模型输入输出接口？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="sec-5">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>五、求解与检验</h2>
+        <span class="sec-tag soft">鲁棒性 · 灵敏度 · 基线</span>
+        <span class="sec-count" data-count="0/5">0/5</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="29">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">参数扰动下结果平滑过渡无突变？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="30">
+          <div class="item-main">
+            <span class="num">2</span>
+            <span class="text">约束主次随环境变化已讨论？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="31">
+          <div class="item-main">
+            <span class="num">3</span>
+            <span class="text">复杂度匹配数据规模，过爆已声明？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="32">
+          <div class="item-main">
+            <span class="num">4</span>
+            <span class="text">精度仅高 1% 但慢 100 倍已说明适用场景？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="33">
+          <div class="item-main">
+            <span class="num">5</span>
+            <span class="text">物理类：边界满足守恒律（质量/能量）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="sec-6">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>六、结论与落地</h2>
+        <span class="sec-tag soft">决策价值</span>
+        <span class="sec-count" data-count="0/6">0/6</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="34">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">阈值分场景：工程/运筹类给具体阈值（"低于385件补货"）；宏观/预测类给概率区间（"80%概率落在[2.1,2.5]"）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="35">
+          <div class="item-main">
+            <span class="num">2</span>
+            <span class="text">给工程推荐值而非物理极限值？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="36">
+          <div class="item-main">
+            <span class="num">3</span>
+            <span class="text">异常/失败场景有兜底方案？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="37">
+          <div class="item-main">
+            <span class="num">4</span>
+            <span class="text">读者拿到公式第一步测什么、现场可测？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="38">
+          <div class="item-main">
+            <span class="num">5</span>
+            <span class="text">算法输入与物理执行层无"数据断桥"？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="39">
+          <div class="item-main">
+            <span class="num">6</span>
+            <span class="text">结论与摘要呼应：摘要涵盖核心主干结论；结论中允许摘要未提及的次要衍生发现（如鲁棒性意外表现），但需在结论首句注明"除摘要主干结论外，我们还发现……"？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="sec-7">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>七、图表可视化</h2>
+        <span class="sec-tag soft">自明性</span>
+        <span class="sec-count" data-count="0/11">0/11</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="40">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">流程可视化：至少一张流程图/技术路线图/数据流图，30 秒看懂数据→模型→结论（公式推导类可用推导逻辑图替代）；图中文字字号 ≥8pt，100% 阅读视图下无需放大即可辨认？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="41">
+          <div class="item-main">
+            <span class="num">2</span>
+            <span class="text">图有编号/标题/单位，脱离正文能读懂？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="42">
+          <div class="item-main">
+            <span class="num">3</span>
+            <span class="text">Y 轴起点非 0 已标注"截断图"？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="43">
+          <div class="item-main">
+            <span class="num">4</span>
+            <span class="text">色盲友好：避免红-绿作为唯一区分方式，推荐蓝-橙或紫-黄组合；色图用 viridis/cividis 非 jet；黑白打印后仍可区分（用线型/标记辅助）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="44">
+          <div class="item-main">
+            <span class="num">5</span>
+            <span class="text">矢量图，无模糊位图截图（放大 400% 看边缘，无锯齿为矢量）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="45">
+          <div class="item-main">
+            <span class="num">6</span>
+            <span class="text">离散数据点用散点/柱状，不连线假装连续？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="46">
+          <div class="item-main">
+            <span class="num">7</span>
+            <span class="text">图例顺序与绘制顺序一致？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="47">
+          <div class="item-main">
+            <span class="num">8</span>
+            <span class="text">表有编号与说明，数据与正文一致？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="48">
+          <div class="item-main">
+            <span class="num">9</span>
+            <span class="text">图题在下方、表题在上方，字号 ≥ 五号？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="49">
+          <div class="item-main">
+            <span class="num">10</span>
+            <span class="text">每图下方有简要结论/解读（若正文引导语已充分覆盖，可豁免）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="50">
+          <div class="item-main">
+            <span class="num">11</span>
+            <span class="text">图表风格全篇统一（配色/字体/线型一致）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="sec-8">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>八、结构与符号</h2>
+        <span class="sec-tag soft">严谨细节</span>
+        <span class="sec-count" data-count="0/10">0/10</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="51">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">建模→求解→检验→评价链条完整？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="52">
+          <div class="item-main">
+            <span class="num">2</span>
+            <span class="text">前面提的方法后面都用，无"提了不用"？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="53">
+          <div class="item-main">
+            <span class="num">3</span>
+            <span class="text">模型评价呼应假设与检验？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="54">
+          <div class="item-main">
+            <span class="num">4</span>
+            <span class="text">段落有主题句，无大段堆砌？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="55">
+          <div class="item-main">
+            <span class="num">5</span>
+            <span class="text">四段映射：子问题→模型→输出→建议 10 秒可追？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="56">
+          <div class="item-main">
+            <span class="num">6</span>
+            <span class="text">附录表格宽度 ≤ 正文行宽（LaTeX 单栏或 Word 页面边距内）；跨设备验证——PDF 发手机（小屏）+ 打印店电脑（大屏）各打开一次均不溢出，LaTeX 用 showframe 显示边距线目测；长表用 longtable/\multirow 跨页 + "续表" + 表头重复；表注写明数据来源，列名与正文变量一致？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="57">
+          <div class="item-main">
+            <span class="num">7</span>
+            <span class="text">变量首现行内即定义？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="58">
+          <div class="item-main">
+            <span class="num">8</span>
+            <span class="text">符号表完整，无重复定义？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="59">
+          <div class="item-main">
+            <span class="num">9</span>
+            <span class="text">文献引用写明借鉴的具体策略？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="60">
+          <div class="item-main">
+            <span class="num">10</span>
+            <span class="text">文献质量与相关性并重：近 3 年高水平期刊尽可能引用（不设硬性数量下限），每篇在正文说明借鉴的具体内容；方向新文献少时在引言如实说明"由于该问题近年研究较少，本文主要参考……"，严禁凑数引用不相关文献；全部文献格式统一（GB/T 7714 / APA / IEEE 三选一），抽 3 处确认卷期页码规则一致？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="sec-9">
+      <header class="sec-head">
+        <span class="chev">▼</span>
+        <h2>九、代码与交付合规</h2>
+        <span class="sec-tag soft">最后一公里</span>
+        <span class="sec-count" data-count="0/10">0/10</span>
+        <button class="sec-pass-all">全部通过</button>
+      </header>
+      <ul class="sec-body">
+
+        <li class="item" data-i="61">
+          <div class="item-main">
+            <span class="num">1</span>
+            <span class="text">查重率达标：正文原创，相似度低于赛事红线？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="62">
+          <div class="item-main">
+            <span class="num">2</span>
+            <span class="text">自引自查：已排除与本人往年论文/公开发表物的重复（自引也算重复率）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="63">
+          <div class="item-main">
+            <span class="num">3</span>
+            <span class="text">承诺书 + 编号页已填，摘要页独立排版含关键词？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="64">
+          <div class="item-main">
+            <span class="num">4</span>
+            <span class="text">正文页数不超限，页眉页码按赛区要求？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="65">
+          <div class="item-main">
+            <span class="num">5</span>
+            <span class="text">AI 使用说明已写：明确说明是否使用 ChatGPT/Claude/文心一言等工具，用于哪些环节（翻译/润色/代码调试/思路启发），若使用则附具体对话摘要或工具日志？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="66">
+          <div class="item-main">
+            <span class="num">6</span>
+            <span class="text">目录已更新（Word F9 / LaTeX 双编）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="67">
+          <div class="item-main">
+            <span class="num">7</span>
+            <span class="text">附录只放核心代码，无 50 页调试日志？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="68">
+          <div class="item-main">
+            <span class="num">8</span>
+            <span class="text">PDF 公式渲染已实测不乱码（打印店/LaTeX）？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="69">
+          <div class="item-main">
+            <span class="num">9</span>
+            <span class="text">备用浏览器已测试上传链接？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+
+        <li class="item" data-i="70">
+          <div class="item-main">
+            <span class="num">10</span>
+            <span class="text">文件已备份手机 + U 盘？</span>
+          </div>
+          <div class="item-controls">
+            <div class="opts">
+              <button type="button" class="opt opt-pass" data-s="pass">✅ 通过</button>
+              <button type="button" class="opt opt-warn" data-s="warn">⚠️ 警告</button>
+              <button type="button" class="opt opt-fail" data-s="fail">❌ 致命</button>
+            </div>
+            <input type="text" class="note" placeholder="📝 理由 / 备注（选填）…" maxlength="200" autocomplete="off">
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <div class="empty" id="empty">无匹配条目</div>
+  </div>
+
+  <p class="hint">提示：逐条点选 ✅ / ⚠️ / ❌（再点一次可取消），可填写理由备注 ｜ 状态与理由自动保存于本地浏览器 ｜ 支持搜索、状态筛选、一键复制总结与打印</p>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'mcm-final-checklist-v2';
+  var ORDER = ['none', 'pass', 'warn', 'fail'];
+  var LABELS = { none: '未检查', pass: '✅ 通过', warn: '⚠️ 警告', fail: '❌ 致命' };
+  var ICONS  = { none: '⏳', pass: '✅', warn: '⚠️', fail: '❌' };
+
+  var items = Array.prototype.slice.call(document.querySelectorAll('.item'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
+  var TOTAL = items.length;
+
+  // ── 状态读写（含理由） ───────────────
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  var state = load();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function getItem(i) {
+    if (!state[i] || typeof state[i] !== 'object') state[i] = { s: 'none', note: '' };
+    if (ORDER.indexOf(state[i].s) < 0) state[i].s = 'none';
+    if (typeof state[i].note !== 'string') state[i].note = '';
+    return state[i];
+  }
+  function getState(i) { return getItem(i).s; }
+
+  // 前置必杀条目（不参与警告计数）
+  var VETO = new Set([0]);
+
+  // ── 渲染 ────────────────────────────
+  function renderItem(li) {
+    var i = parseInt(li.getAttribute('data-i'), 10);
+    var it = getItem(i);
+    li.className = 'item st-' + it.s;
+    li.querySelectorAll('.opt').forEach(function (b) {
+      b.classList.toggle('selected', b.getAttribute('data-s') === it.s);
+    });
+    var note = li.querySelector('.note');
+    if (note.value !== (it.note || '')) note.value = it.note || '';
+  }
+
+  function countBy() {
+    var c = { pass: 0, warn: 0, fail: 0, none: 0, checked: 0 };
+    items.forEach(function (li) {
+      var i = parseInt(li.getAttribute('data-i'), 10);
+      c[getState(i)]++;
+    });
+    c.checked = c.pass + c.warn + c.fail;
+    return c;
+  }
+
+  function sectionCount(sec) {
+    var lis = sec.querySelectorAll('.item');
+    var pass = 0;
+    lis.forEach(function (li) {
+      if (getState(parseInt(li.getAttribute('data-i'), 10)) === 'pass') pass++;
+    });
+    return pass + '/' + lis.length;
+  }
+
+  function verdict() {
+    var c = countBy();
+    var vetoWarn = 0;
+    VETO.forEach(function (i) { if (getState(i) === 'warn') vetoWarn++; });
+    var warnEff = c.warn - vetoWarn;
+
+    if (c.fail > 0) {
+      return { cls: 'b-fail', icon: '🔴', text: '❌ 存在 ' + c.fail + ' 个致命项 —— 不可提交（一票否决）' };
+    }
+    if (warnEff > 2) {
+      return { cls: 'b-warn', icon: '🟡', text: '⚠️ 警告 ' + warnEff + ' 项 > 2 —— 需处理后再提交' };
+    }
+    if (c.none > 0) {
+      return { cls: 'b-pending', icon: '⏳', text: '尚有 ' + c.none + ' 项未检查（共 ' + TOTAL + ' 项）' };
+    }
+    return { cls: 'b-ok', icon: '🟢', text: '✅ 全部 ' + TOTAL + ' 项检查完毕 —— 可提交' };
+  }
+
+  function render() {
+    items.forEach(renderItem);
+    var c = countBy();
+
+    document.getElementById('c-pass').textContent = c.pass;
+    document.getElementById('c-warn').textContent = c.warn;
+    document.getElementById('c-fail').textContent = c.fail;
+    document.getElementById('c-none').textContent = c.none;
+
+    document.getElementById('c-all').textContent = TOTAL;
+    document.getElementById('c-passf').textContent = c.pass;
+    document.getElementById('c-warnf').textContent = c.warn;
+    document.getElementById('c-failf').textContent = c.fail;
+    document.getElementById('c-nonef').textContent = c.none;
+
+    sections.forEach(function (sec) {
+      var el = sec.querySelector('.sec-count');
+      if (el) el.textContent = sectionCount(sec);
+    });
+
+    var pct = Math.round(c.checked / TOTAL * 100);
+    document.getElementById('fill').style.width = pct + '%';
+    document.getElementById('pct').textContent = c.checked + ' / ' + TOTAL + '（' + pct + '%）';
+
+    var v = verdict();
+    var badge = document.getElementById('badge');
+    badge.className = 'badge ' + v.cls;
+    badge.textContent = v.icon + ' ' + v.text;
+
+    applyFilter();
+  }
+
+  // ── 交互：三选一点选 ─────────────────
+  items.forEach(function (li) {
+    li.querySelectorAll('.opt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = parseInt(li.getAttribute('data-i'), 10);
+        var s = btn.getAttribute('data-s');
+        var it = getItem(i);
+        it.s = (it.s === s) ? 'none' : s;   // 再点一次取消
+        save(); render();
+      });
+    });
+    var note = li.querySelector('.note');
+    note.addEventListener('input', function () {
+      var i = parseInt(li.getAttribute('data-i'), 10);
+      getItem(i).note = note.value;
+      save();
+    });
+  });
+
+  // ── 章节：折叠 + 全部通过 ────────────
+  sections.forEach(function (sec) {
+    var btn = sec.querySelector('.sec-pass-all');
+    var head = sec.querySelector('.sec-head');
+    head.addEventListener('click', function (e) {
+      if (e.target.closest('.sec-pass-all')) return;
+      sec.classList.toggle('collapsed');
+    });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      sec.querySelectorAll('.item').forEach(function (li) {
+        var i = parseInt(li.getAttribute('data-i'), 10);
+        getItem(i).s = 'pass';
+      });
+      save(); render();
+      toast('已将该章 ' + sec.querySelectorAll('.item').length + ' 项全部标记为 ✅ 通过');
+    });
+  });
+
+  // ── 筛选 ────────────────────────────
+  var curFilter = 'all';
+  var filters = document.getElementById('filters');
+  filters.addEventListener('click', function (e) {
+    var b = e.target.closest('.fbtn');
+    if (!b) return;
+    filters.querySelectorAll('.fbtn').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    curFilter = b.getAttribute('data-f');
+    applyFilter();
+  });
+
+  var q = document.getElementById('q');
+  q.addEventListener('input', applyFilter);
+
+  function applyFilter() {
+    var kw = q.value.trim().toLowerCase();
+    var visible = 0;
+    items.forEach(function (li) {
+      var s = getState(parseInt(li.getAttribute('data-i'), 10));
+      var matchState = (curFilter === 'all') || (s === curFilter);
+      var txt = (li.querySelector('.text').textContent + ' ' + (li.querySelector('.note').value || '')).toLowerCase();
+      var matchKw = !kw || txt.indexOf(kw) >= 0;
+      var show = matchState && matchKw;
+      li.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    var emptyEl = document.getElementById('empty');
+    if (emptyEl) emptyEl.classList.toggle('show', visible === 0);
+  }
+
+  // ── 工具栏 ──────────────────────────
+  document.getElementById('btn-expand').addEventListener('click', function () {
+    var collapsed = sections.some(function (s) { return s.classList.contains('collapsed'); });
+    sections.forEach(function (s) {
+      if (collapsed) s.classList.remove('collapsed');
+      else s.classList.add('collapsed');
+    });
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    if (!confirm('确定重置所有 ' + TOTAL + ' 项状态与理由？此操作不可撤销。')) return;
+    state = {};
+    save(); render();
+    toast('已全部重置');
+  });
+
+  document.getElementById('btn-print').addEventListener('click', function () {
+    window.print();
+  });
+
+  document.getElementById('btn-copy').addEventListener('click', function () {
+    var c = countBy();
+    var v = verdict();
+    var lines = [];
+    lines.push('【数模论文终审清单 · 人工版】检查结果');
+    lines.push('时间：' + new Date().toLocaleString('zh-CN'));
+    lines.push('✅ 通过 ' + c.pass + ' ｜ ⚠️ 警告 ' + c.warn + '（前置不参与计数）｜ ❌ 致命 ' + c.fail + ' ｜ ⏳ 未检查 ' + c.none);
+    lines.push('判定：' + v.text.replace(/^[^ ]+ /, ''));
+
+    var fails = [];
+    items.forEach(function (li) {
+      var i = parseInt(li.getAttribute('data-i'), 10);
+      if (getState(i) === 'fail') {
+        fails.push('  ❌ ' + li.querySelector('.num').textContent + '. ' + li.querySelector('.text').textContent);
+      }
+    });
+    if (fails.length) {
+      lines.push('');
+      lines.push('【致命项清单（需优先处理）】');
+      lines = lines.concat(fails);
+    }
+    lines.push('');
+
+    sections.forEach(function (sec) {
+      var title = sec.querySelector('h2').textContent.replace(/\s+/g, ' ').trim();
+      lines.push('【' + title + '】');
+      sec.querySelectorAll('.item').forEach(function (li) {
+        var i = parseInt(li.getAttribute('data-i'), 10);
+        var it = getItem(i);
+        var num = li.querySelector('.num').textContent;
+        var txt = li.querySelector('.text').textContent;
+        lines.push('  ' + ICONS[it.s] + ' ' + num + '. ' + txt);
+        if (it.note && it.note.trim()) lines.push('      📝 理由：' + it.note.trim());
+      });
+      lines.push('');
+    });
+    copyText(lines.join('\n'));
+  });
+
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('总结已复制到剪贴板'); }
+      catch (e) { toast('复制失败，请手动复制'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast('总结已复制到剪贴板');
+      }).catch(fallback);
+    } else { fallback(); }
+  }
+
+  // ── Toast ───────────────────────────
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
